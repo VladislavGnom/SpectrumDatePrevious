@@ -20,14 +20,15 @@
             </div>
             <div class="chats">
                 {% for chat in chats %}
-                <div class="chat-item active">
+                <div class="chat-item" data-chat-id="{{ chat.pk }}">
                     <div class="chat-avatar"></div>
                     <div class="chat-info">
                         <div class="chat-name">
+                            <div id="{{ chat.name }}_id" style="display: none;">{{ chat.name }}</div>
                             {% for participant in chat.participants.all %}
-                            {% if participant != request.user %}
-                                <span>{{ participant }}</span>
-                            {% endif %}
+                                {% if participant != request.user %}
+                                    <span>{{ participant }}</span>
+                                {% endif %}
                             {% endfor %}
                             <!-- <span class="chat-time">12:30</span> -->
                         </div>
@@ -38,7 +39,12 @@
             </div>
         </div>
         <div class="main">
-            <div class="conversation-header">
+            <textarea id="#chat-log" disabled>
+
+            </textarea>
+            <input type="text" name="" id="chat-message-input">
+            <button id="chat-message-btn">Send</button>
+            <!-- <div class="conversation-header">
                 <div class="chat-title">Алексей Петров</div>
             </div>
             <div class="messages">
@@ -62,7 +68,7 @@
             <div class="input-area">
                 <input type="text" placeholder="Написать сообщение...">
                 <button class="send-button">Отправить</button>
-            </div>
+            </div> -->
         </div>
     </div>
 <script src="{% static 'core/js/chat_exec.js' %}"></script>

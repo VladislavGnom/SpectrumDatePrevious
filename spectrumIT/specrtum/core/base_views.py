@@ -188,7 +188,7 @@ def start_chat_between_two_users_or_raise_error(user1: User, user2: User, is_app
 def start_chat_between_two_users(user1: User, user2: User) -> ChatRoom | ErrorDuringStartingChatBetweenTwoUsers:
     try:
         chat_room = ChatRoom.objects.create(
-            name='',
+            name=create_slug_field_between_two_users(user1, user2),
         )
         
         chat_room.participants.set([user1, user2])
