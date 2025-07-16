@@ -1,12 +1,9 @@
 from django.db import models
 from core.utils.db_utils import create_slug_field_between_two_users
-from django.conf import settings
-
-User = settings.AUTH_USER_MODEL
 
 
 class UserMessageStorage(models.Model):
-    target_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_messages')
+    target_user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='user_messages')
     message = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -15,8 +12,8 @@ class UserMessageStorage(models.Model):
     
 
 class UserLikedStatusStorage(models.Model):
-    initiator_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chat_initiator_user')
-    target_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chat_target_user')
+    initiator_user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='chat_initiator_user')
+    target_user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='chat_target_user')
     users_search_slug = models.SlugField()
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -37,8 +34,8 @@ class UserLikedStatusStorage(models.Model):
 
 
 class Swipe(models.Model):
-    swiper = models.ForeignKey(User, on_delete=models.CASCADE, related_name='swipes_made')
-    swiped_on = models.ForeignKey(User, on_delete=models.CASCADE, related_name='swipes_received')
+    swiper = models.ForeignKey('User', on_delete=models.CASCADE, related_name='swipes_made')
+    swiped_on = models.ForeignKey('User', on_delete=models.CASCADE, related_name='swipes_received')
     liked = models.BooleanField()
     timestamp = models.DateTimeField(auto_now_add=True)
 
