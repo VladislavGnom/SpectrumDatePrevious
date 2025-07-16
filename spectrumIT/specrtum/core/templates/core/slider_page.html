@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+{{ title }}
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'core/css/slider_page.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+<div id="data-container">
+    <div id="action-buttons" class="action-buttons">
+        <button id="like-btn" class="action-btn like-btn">❤️ Нравится</button>
+        <button id="dislike-btn" class="action-btn message-btn">👎 Не нравится</button>
+    </div>
+</div>
+    
+</div>
+    <script>
+        let currentPage = 1;
+        const dataContainer = document.getElementById('data-container');
+        const actionBlock = document.getElementById('action-buttons');
+        const likeButton = document.getElementById('like-btn');                    
+        const dislikeButton = document.getElementById('dislike-btn');               
+        
+        function sendNotification(targetUserId) {
+            const formLink = `${location.origin}/slider/${targetUserId}`;
+            const message =`Вы понравились одному из пользоватлей нашего веб-приложения SpectrumDate. <a href="${formLink}">Анкета</a>`;
+            fetch(`send-message/${targetUserId}?message=${message}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status == 200) {
+                        // some code
+                    }
+                })
+        }
+
+        function loadData(buttonType) {
+            fetch(`load-another-user?page=${currentPage}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.user) {
+                        if (buttonType == 'like') {
+                            const targetUserId = data.user.id;
+                            sendNotification(targetUserId);
+                        }
+
+                        const userElement = document.createElement('div');
+                        userElement.innerHTML = `
+                            <div class="user-card">
+                                <div class="card-header">
+                                    <img src="{% static 'core/images/default.jpg' %}" alt="Фото профиля" class="card-avatar">
+                                    <div class="card-verified">✓</div>
+                                </div>
+                                
+                                <div class="card-body">
+                                    <h1 class="user-name">${data.user.first_name}<span class="user-age">${data.user.age}</span></h1>
+                                    <p class="user-status">В сети 1 минуту назад</p>
+                                    
+                                    <div class="user-info">
+                                        <div class="info-item">
+                                            <div class="info-icon">📍</div>
+                                            <div class="info-text">${data.user.location}</div>
+                                        </div>
+                                        <div class="info-item">
+                                            <div class="info-icon">💼</div>
+                                            <div class="info-text">${data.user.gender}</div>
+                                        </div>
+                                        <div class="info-item">
+                                            <div class="info-icon">🎓</div>
+                                            <div class="info-text">${data.user.birthdate}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="user-bio">
+                                        ${data.user.bio}
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                        dataContainer.insertBefore(userElement, actionBlock);
+
+                        const prevUser = userElement.previousElementSibling;
+                        prevUser.remove();
+
+                        
+                        if (data.has_next) {
+                            currentPage = data.next_page;
+                            dataContainer.style.display = 'block';
+                        } else {
+                            // dataContainer.style.display = 'none';
+                            if (data.user) {
+                                
+                            } else {
+                                dataContainer.textContent = 'Анкеты закончились';
+                            }
+                        }
+                        
+                    }
+                })
+            }
+
+        likeButton.addEventListener('click', (event) => {
+            const buttonType = 'like';
+            loadData(buttonType);
+        });
+        dislikeButton.addEventListener('click', loadData);
+
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+{% endblock %}

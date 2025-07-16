@@ -1,0 +1,22 @@
+from django.urls import path
+from django.contrib.auth import views as auth_views
+from core import base_views
+from core.views import register
+
+
+urlpatterns = [
+    path('', base_views.main_page_view, name='main'),
+    path('chats', base_views.chats, name='chats'),
+    path('chat/<int:chat_user>', base_views.chat_user, name='chat_user'),
+    path('search', base_views.search_page_view, name='search'),
+    path('load-another-user', base_views.load_another_user, name='load_another_user'),
+    path('slider', base_views.slider, name='slider'),
+    path('slider/<int:user_id>', base_views.slider_by_id, name='slider_by_id'),
+
+    path('send-message/<int:user_id>', base_views.create_user_notification, name='send_message'),
+    path('my-notifications', base_views.user_notifications, name='notifications'),
+
+    path('accounts/login/', auth_views.LoginView.as_view(), name='login'),
+    path('accounts/logout/', auth_views.LogoutView.as_view(next_page='/'), name='logout'),
+    path('register/', register.register, name='register'),
+]

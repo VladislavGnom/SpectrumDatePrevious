@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+{{ title }}
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'core/css/main_page.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Шапка с лого и кнопкой входа
+<div class="header">
+    <div class="logo-container">
+        <div class="logo">S</div>
+        <div class="logo-text">Spectrum_Date</div>
+    </div>
+    {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}"><button class="login-btn">Войти</button></a>
+    {% endif %}
+</div> -->
+
+<!-- Абстрактные фигуры на фоне -->
+<div class="abstract-shape shape1"></div>
+<div class="abstract-shape shape2"></div>
+<div class="abstract-shape shape3"></div>
+
+<div class="container">
+    <h1>Spectrum_Date</h1>
+    <a href="{% url 'slider' %}"><button class="btn">Начать знакомства</button></a>
+    
+    <div class="info-blocks">
+        <!-- Блок 1: О проекте -->
+        <div class="info-card">
+            <h2>О проекте</h2>
+            <p>Каждый человек уникален как цвет в спектре. Spectrum_Date объединяет возможности и теплоту отношений, помогая найти свою идеальную пару.</p>
+        </div>
+        
+        <!-- Блок 2: Миссия и ценности -->
+        <div class="info-card">
+            <h3>Миссия и ценности</h3>
+            <ul>
+                <li><strong>Миссия:</strong> Помогать находить искренние отношения</li>
+                <li><strong>Ценности:</strong>
+                    <ul>
+                        <li>🎨 Разнообразие — принимаем всех</li>
+                        <li>💎 Качество — только серьёзные намерения</li>
+                        <li>🔒 Безопасность — защита данных</li>
+                        <li>🤝 Честность — никаких фейков</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Блок 3: Преимущества -->
+        <div class="info-card">
+            <h3>Наши преимущества</h3>
+            <ul>
+                <li>Умный алгоритм совместимости</li>
+                <li>Проверка профилей модераторами</li>
+                <li>Психологические тесты для точного подбора</li>
+                <li>Безопасная среда общения</li>
+            </ul>
+        </div>
+        
+        <!-- Блок 4: Статистика -->
+        <div class="info-card">
+            <h3>В цифрах</h3>
+            <div class="stats-grid">
+                <div class="stat-item">🎉 15+ пар</div>
+                <div class="stat-item">👥 50+ пользователей</div>
+                <div class="stat-item">⭐ 4.8/5 рейтинг</div>
+                <div class="stat-item">💍 2.5+ свадеб</div>
+            </div>
+        </div>
+        
+        <!-- CTA блок -->
+        <div class="info-card cta-card">
+            Найди свою идеальную пару на Spectrum_Date!
+        </div>
+    </div>
+</div>
+{% endblock %}
