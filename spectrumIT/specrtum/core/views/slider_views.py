@@ -12,7 +12,11 @@ def load_another_user(request: HttpRequest):
 
     paginator = Paginator(users, 1) 
     page_number = request.GET.get('page')
+
+
     page_obj = paginator.get_page(page_number)
+
+    if not page_number or not page_obj: return HttpResponseNotFound()
 
     if page_obj.has_next():
         next_page = page_obj.next_page_number()
@@ -21,7 +25,7 @@ def load_another_user(request: HttpRequest):
 
     data = {
         'title': 'Spectrum Date',
-        'user': list(page_obj.object_list.values())[0] if page_obj else None,
+        'user': list(page_obj.object_list.values())[0] if page_obj.object_list else None,
         'has_next': page_obj.has_next(),
         'next_page': next_page,
         'debug': {  # Добавьте эту информацию для отладки

@@ -17,7 +17,7 @@
     <div id="nextPage" style="display: none;"></div>
 
     <div id="data-container">
-        <div id="action-buttons" class="action-buttons">
+        <div id="action-buttons" class="action-buttons" style="display: none;">
             <button id="like-btn" class="action-btn like-btn">❤️ Нравится</button>
             <button id="dislike-btn" class="action-btn message-btn">👎 Не нравится</button>
         </div>
@@ -46,6 +46,22 @@
                 })
         }
 
+        function loadFinishSwipeScreen() {
+            const userElement = document.createElement('div');
+            userElement.innerHTML = `Анкеты закончились`;
+            dataContainer.insertBefore(userElement, actionBlock);
+
+            try {
+                const prevUser = userElement.previousElementSibling;
+                prevUser.remove(); 
+            } catch (TypeError) {
+                
+            }
+
+            actionBlock.style.display = 'none';
+        }
+
+
         function recordSwap(swipedOnUserId, liked=true) {
             const curUserId = "{{ user.pk }}";
             fetch(`record-swipe?swiped_on=${swipedOnUserId}&liked=${liked}`)
@@ -59,10 +75,15 @@
             
             function loadData(buttonType) {
                 fetch(`load-another-user?page=${currentPage}`)
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('404 Not Found');
+                    }
+                    return response.json()
+                })
                 .then(data => {
                     const targetUserId = data.user.id;
-                    const nextPage = data.next_page;
+                    const nextPage = data.next_page; 
 
                     targetUserIdElement.textContent = targetUserId;
                     nextPageElement.textContent = nextPage;
@@ -103,10 +124,15 @@
                             </div>
                         `
                         dataContainer.insertBefore(userElement, actionBlock);
+                        
+                        try {
+                            const prevUser = userElement.previousElementSibling;
+                            prevUser.remove(); 
+                        } catch (TypeError) {
+                            
+                        }
 
-                        const prevUser = userElement.previousElementSibling;
-                        prevUser.remove();
-
+                        actionBlock.style.display = 'block';
                         
                         if (data.has_next) {
                             currentPage = nextPage;
@@ -120,6 +146,15 @@
                             }
                         }
                         
+                    } else {
+                        loadFinishSwipeScreen();
+                    }
+                })
+                .catch(error => {
+                    loadFinishSwipeScreen();
+
+                    if (error.message.includes('404')) {
+                        alert('СТРАНИЦА НЕ НАЙДЕНА');
                     }
                 })
             }
