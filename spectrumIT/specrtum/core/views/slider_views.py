@@ -24,7 +24,6 @@ def load_another_user(request: HttpRequest):
         next_page = None
 
     data = {
-        'title': 'Spectrum Date',
         'user': list(page_obj.object_list.values())[0] if page_obj.object_list else None,
         'has_next': page_obj.has_next(),
         'next_page': next_page,
