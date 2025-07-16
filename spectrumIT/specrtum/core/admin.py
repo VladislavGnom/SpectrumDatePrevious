@@ -1,5 +1,7 @@
 from django.contrib import admin
-from core.models import User, UserMessageStorage, ChatRoom
+from core.models.base_models import User
+from core.models.slider_models import UserMessageStorage
+from core.models.chat_models import ChatRoom
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):

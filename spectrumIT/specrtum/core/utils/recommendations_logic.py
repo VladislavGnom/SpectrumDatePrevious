@@ -1,6 +1,7 @@
 # from django.contrib.gis.db.models.functions import Distance
 # from django.contrib.gis.measure import D
-from core.models import Swipe, User
+from core.models.slider_models import Swipe
+from core.models.base_models import User
 
 def get_recommendations(user, max_distance_km=50, limit=10):
     """

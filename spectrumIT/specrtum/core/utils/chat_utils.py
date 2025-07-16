@@ -1,4 +1,6 @@
-from core.models import User, UserLikedStatusStorage, ChatRoom
+from core.models.base_models import User
+from core.models.slider_models import UserLikedStatusStorage
+from core.models.chat_models import ChatRoom
 from core.utils.db_utils import create_slug_field_between_two_users
 from exeptions.core_exeptions import ErrorDuringCreationUserLikedStatusBetweenTwoUsers, ErrorDuringStartingChatBetweenTwoUsers
 

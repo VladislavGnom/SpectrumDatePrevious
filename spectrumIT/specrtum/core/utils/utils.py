@@ -3,7 +3,8 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from core.models import ChatRoom, User
+from core.models.chat_models import ChatRoom
+from core.models.base_models import User
 
 def get_chats_of_user(user: User) -> list[ChatRoom]:
     chat_rooms = user.chat_rooms.all()

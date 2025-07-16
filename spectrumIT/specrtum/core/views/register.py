@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.contrib.auth.models import AnonymousUser
-from core.models import User
+from core.models.base_models import User
 
 def register(request):
     if request.user is AnonymousUser:
