@@ -15,3 +15,6 @@ def get_cur_user(request: HttpRequest) -> User:
 
 def get_user_by_id(user_id: int) -> User:
     return User.objects.get(pk=user_id)
+
+def create_slug_field_between_two_users(user1: User, user2: User):
+    return "-".join(sorted([user1, user2]))

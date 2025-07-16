@@ -54,5 +54,54 @@
             <button id="dislike-btn" class="action-btn message-btn">👎 Не нравится</button>
         </div>
     {% endif %}
+
+    <script>
+        let currentPage = 1;
+        const dataContainer = document.getElementById('data-container');
+        const actionBlock = document.getElementById('action-buttons');
+        const likeButton = document.getElementById('like-btn');                    
+        const dislikeButton = document.getElementById('dislike-btn');               
+        
+        function sendNotificationToNewLikedUser(targetUserId) {
+            const message = `Вы понравились одному из пользоватлей нашего веб-приложения SpectrumDate. <a href="${formLink}">Анкета</a>`;
+            sendNotification(targetUserId, message);
+        }
+
+        function sendNotificationToUserThatHaveAlreadyLikedYou(targetUserId) {
+            const message = `Вы понравились в ответ одному из пользоватлей нашего веб-приложения SpectrumDate. <a href="${formLink}">Анкета</a>`;
+            sendNotification(targetUserId, message);
+        }
+
+        function sendNotification(targetUserId, message) {
+            const formLink = `${location.origin}/slider/${targetUserId}`;
+            const message = message;
+            
+            fetch(`send-message/${targetUserId}?message=${message}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status == 200) {
+                        // some code
+                    }
+                })
+        }
+
+        function checkLikedStatusOfUser(targetUserId) {
+            
+        }
+
+        function processEvent(buttonType) {
+            if (buttonType == 'like') {
+
+            }
+        }
+
+        likeButton.addEventListener('click', (event) => {
+            const buttonType = 'like';
+            processEvent(buttonType);
+        });
+        dislikeButton.addEventListener('click', loadData);
+
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
 </div>
 {% endblock %}

@@ -4,8 +4,8 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from core.models import ChatRoom, UserMessageStorage
-from core.utils import get_chats_of_user, get_cur_user, get_user_by_id
+from core.models import ChatRoom, UserMessageStorage, UserLikedStatusStorage
+from core.utils import get_chats_of_user, get_cur_user, get_user_by_id, create_slug_field_between_two_users
 
 User = get_user_model()
 
@@ -123,8 +123,36 @@ def slider_by_id(request: HttpRequest, user_id=None):
 
     return render(request, 'core/user_form_page.html', context=context)
 
+def has_liked_status_between_two_users(user1: User, user2: User) -> bool:
+    users_search_slug = create_slug_field_between_two_users(user1, user2)
 
-def create_user_notification(request, user_id: int):
+    try:
+        liked_status_between_two_users = UserLikedStatusStorage.objects.get(users_search_slug=users_search_slug)
+    except:
+        liked_status_between_two_users = None
+
+    if liked_status_between_two_users:
+        return True
+    else:
+        return False
+
+def process_creating_new_chat_with_validation(cur_user_id: HttpRequest, target_user_id: int):
+    cur_user = get_user_by_id(cur_user_id)
+    target_user = get_user_by_id(target_user_id)
+ 
+    if not has_liked_status_between_two_users(cur_user, target_user):
+        create_user_liked_status_between_two_users()
+    else:
+        check_possibility_to_start_new_chat_between_two_users()
+
+def create_user_liked_status_between_two_users():
+    ...
+    
+def check_possibility_to_start_new_chat_between_two_users():
+    ...
+
+
+def create_user_notification(request: HttpRequest, user_id: int):
     # if request.method == 'GET': return HttpResponseBadRequest
 
     target_user = get_user_by_id(user_id)
