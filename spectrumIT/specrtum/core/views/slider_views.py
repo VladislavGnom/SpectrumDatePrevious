@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from core.utils.utils import get_cur_user, get_user_by_id
 from core.utils.recommendations_logic import get_recommendations
+from core.utils.chat_utils import record_swipe
 
 def load_another_user(request: HttpRequest):
     cur_user = get_cur_user(request)
@@ -60,3 +61,20 @@ def slider_by_id(request: HttpRequest, user_id=None):
     }
 
     return render(request, 'core/user_form_page.html', context=context)
+
+@login_required
+def record_swipe_view(request: HttpRequest):
+    request_data = request.GET
+
+    swiped_on_user_id = request_data.get('swiped_on')
+    liked = request_data.get('liked')
+    cur_user = get_cur_user(request)
+    swiped_on_user = get_user_by_id(swiped_on_user_id)
+
+    record_swipe(
+        swiper=cur_user,
+        swiped_on=swiped_on_user,
+        liked=liked
+    )
+    
+    return JsonResponse({'status': 200})

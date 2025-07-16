@@ -1,6 +1,6 @@
 from django.contrib import admin
 from core.models.base_models import User
-from core.models.slider_models import UserMessageStorage
+from core.models.slider_models import UserMessageStorage, Swipe
 from core.models.chat_models import ChatRoom
 
 @admin.register(User)
@@ -16,3 +16,7 @@ class ChatRoomAdmin(admin.ModelAdmin):
     # list_display = ('target_user', 'message', 'created_at')
     ...
     
+@admin.register(Swipe)
+class SwipeAdmin(admin.ModelAdmin):
+    # list_display = ('target_user', 'message', 'created_at')
+    ...

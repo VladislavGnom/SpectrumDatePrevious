@@ -11,6 +11,7 @@ urlpatterns = [
     path('load-another-user', slider_views.load_another_user, name='load_another_user'),
     path('slider', slider_views.slider, name='slider'),
     path('slider/<int:user_id>', slider_views.slider_by_id, name='slider_by_id'),
+    path('record-swipe', slider_views.record_swipe_view, name='record_swipe'),
 
     path('send-message/<int:user_id>', notifications_views.create_user_notification, name='send_message'),
     path('my-notifications', notifications_views.user_notifications, name='notifications'),

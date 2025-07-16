@@ -12,12 +12,16 @@
 
 {% block content %}
 <div class="container">
-<div id="data-container">
-    <div id="action-buttons" class="action-buttons">
-        <button id="like-btn" class="action-btn like-btn">❤️ Нравится</button>
-        <button id="dislike-btn" class="action-btn message-btn">👎 Не нравится</button>
+
+    <div id="targetUserId" style="display: none;"></div>
+    <div id="nextPage" style="display: none;"></div>
+
+    <div id="data-container">
+        <div id="action-buttons" class="action-buttons">
+            <button id="like-btn" class="action-btn like-btn">❤️ Нравится</button>
+            <button id="dislike-btn" class="action-btn message-btn">👎 Не нравится</button>
+        </div>
     </div>
-</div>
     
 </div>
     <script>
@@ -25,7 +29,9 @@
         const dataContainer = document.getElementById('data-container');
         const actionBlock = document.getElementById('action-buttons');
         const likeButton = document.getElementById('like-btn');                    
-        const dislikeButton = document.getElementById('dislike-btn');               
+        const dislikeButton = document.getElementById('dislike-btn');   
+        const targetUserIdElement = document.getElementById('targetUserId');
+        const nextPageElement = document.getElementById('nextPage');
         
         function sendNotification(targetUserId) {
             const curUserId = "{{ user.pk }}";
@@ -40,16 +46,29 @@
                 })
         }
 
-        function loadData(buttonType) {
-            fetch(`load-another-user?page=${currentPage}`)
+        function recordSwap(swipedOnUserId, liked=true) {
+            const curUserId = "{{ user.pk }}";
+            fetch(`record-swipe?swiped_on=${swipedOnUserId}&liked=${liked}`)
                 .then(response => response.json())
                 .then(data => {
-                    if (data.user) {
-                        if (buttonType == 'like') {
-                            const targetUserId = data.user.id;
-                            sendNotification(targetUserId);
-                        }
+                    if (data.status == 200) {
+                        // some code
+                    }
+                })
+            }
+            
+            function loadData(buttonType) {
+                fetch(`load-another-user?page=${currentPage}`)
+                .then(response => response.json())
+                .then(data => {
+                    const targetUserId = data.user.id;
+                    const nextPage = data.next_page;
 
+                    targetUserIdElement.textContent = targetUserId;
+                    nextPageElement.textContent = nextPage;
+
+
+                    if (data.user) {
                         const userElement = document.createElement('div');
                         userElement.innerHTML = `
                             <div class="user-card">
@@ -90,7 +109,7 @@
 
                         
                         if (data.has_next) {
-                            currentPage = data.next_page;
+                            currentPage = nextPage;
                             dataContainer.style.display = 'block';
                         } else {
                             // dataContainer.style.display = 'none';
@@ -105,11 +124,27 @@
                 })
             }
 
-        likeButton.addEventListener('click', (event) => {
+        likeButton.addEventListener('click', event => {
+            const targetUserId = targetUserIdElement.textContent;
             const buttonType = 'like';
+            const nextPage = nextPageElement.textContent;
+
+            currentPage = nextPage;
+
+            sendNotification(targetUserId);
+            recordSwap(targetUserId, 'True')
             loadData(buttonType);
         });
-        dislikeButton.addEventListener('click', loadData);
+        dislikeButton.addEventListener('click', event => {
+            const targetUserId = targetUserIdElement.textContent;
+            const buttonType = 'dislike';
+            const nextPage = nextPageElement.textContent;
+
+            currentPage = nextPage;
+
+            recordSwap(targetUserId, 'False')
+            loadData(buttonType);
+        });
 
         document.addEventListener('DOMContentLoaded', loadData);
     </script>

@@ -1,5 +1,5 @@
 from core.models.base_models import User
-from core.models.slider_models import UserLikedStatusStorage
+from core.models.slider_models import UserLikedStatusStorage, Swipe
 from core.models.chat_models import ChatRoom
 from core.utils.db_utils import create_slug_field_between_two_users
 from exeptions.core_exeptions import ErrorDuringCreationUserLikedStatusBetweenTwoUsers, ErrorDuringStartingChatBetweenTwoUsers
@@ -57,3 +57,6 @@ def start_chat_between_two_users(user1: User, user2: User) -> ChatRoom | ErrorDu
         return chat_room
     except ErrorDuringStartingChatBetweenTwoUsers as err:
         raise err()
+    
+def record_swipe(swiper, swiped_on, liked):
+    Swipe.objects.create(swiper=swiper, swiped_on=swiped_on, liked=liked)
