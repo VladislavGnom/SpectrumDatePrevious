@@ -15,15 +15,15 @@ class User(AbstractUser):
 
     avatar = models.ImageField(upload_to='avatars/', null=True, blank=True)
     bio = models.TextField(max_length=500, blank=True)
-    age = models.IntegerField()
+    age = models.PositiveIntegerField()
     phone = models.CharField(max_length=20, blank=True)
     gender = models.CharField(
         max_length=10,
         choices=GenderChoices.choices,
         default=GenderChoices.MALE
     )
-    birthdate = models.DateField()
-    location = models.CharField(blank=True)
+    # location = models.PointField(geography=True, blank=True, null=True)
+    interests = models.ManyToManyField('Interest', blank=True)
     is_verified = models.BooleanField(default=False)
     
     def str(self):
@@ -126,5 +126,19 @@ class Like(models.Model):
     
     def str(self):
         return f"Like by {self.user.username} on {self.post.id}"
+    
+
+class Swipe(models.Model):
+    swiper = models.ForeignKey(User, on_delete=models.CASCADE, related_name='swipes_made')
+    swiped_on = models.ForeignKey(User, on_delete=models.CASCADE, related_name='swipes_received')
+    liked = models.BooleanField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('swiper', 'swiped_on')
+
+    def __str__(self):
+        return f"{self.swiper} {self.swiped_on} ({'like' if self.liked else 'dislike'})"
+
 
 
