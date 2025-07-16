@@ -1,0 +1,62 @@
+from django.shortcuts import render
+from django.http import HttpRequest, JsonResponse, HttpResponseNotFound
+from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+from core.utils.utils import get_cur_user, get_user_by_id
+from core.utils.recommendations_logic import get_recommendations
+
+def load_another_user(request: HttpRequest):
+    cur_user = get_cur_user(request)
+    users = get_recommendations(cur_user)
+
+    paginator = Paginator(users, 1) 
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    if page_obj.has_next():
+        next_page = page_obj.next_page_number()
+    else:
+        next_page = None
+
+    data = {
+        'title': 'Spectrum Date',
+        'user': list(page_obj.object_list.values())[0] if page_obj else None,
+        'has_next': page_obj.has_next(),
+        'next_page': next_page,
+        'debug': {  # Добавьте эту информацию для отладки
+            'total_users': paginator.count,
+            'total_pages': paginator.num_pages,
+            'current_page': page_obj.number,
+        }
+    }
+
+    return JsonResponse(data)
+
+
+@login_required
+def slider(request: HttpRequest):
+    # currentPage = request.GET.get('page', 1)
+    # user_data = requests.get(request.build_absolute_uri(f'/load-another-user?page={currentPage}'))
+
+    context = {
+        'title': 'Spectrum Date',
+        # 'user': user_data,
+    }
+
+    return render(request, 'core/slider_page.html', context=context)
+
+@login_required
+def slider_by_id(request: HttpRequest, user_id=None):
+
+    # currentPage = request.GET.get('page', 1)
+    # user_data = requests.get(request.build_absolute_uri(f'/load-another-user?page={currentPage}'))
+    if not user_id: return HttpResponseNotFound("Ошибка! Не найдено")
+
+    user_data = get_user_by_id(user_id)
+
+    context = {
+        'title': 'Spectrum Date',
+        'slider_of_user': user_data,
+    }
+
+    return render(request, 'core/user_form_page.html', context=context)
