@@ -20,26 +20,26 @@
             </div>
             
             <div class="card-body">
-                <h1 class="user-name">{{ user.first_name }}<span class="user-age">{{ user.age }}</span></h1>
+                <h1 class="user-name">{{ slider_of_user.first_name }}<span class="user-age">{{ slider_of_user.age }}</span></h1>
                 <p class="user-status">В сети 1 минуту назад</p>
                 
                 <div class="user-info">
                     <div class="info-item">
                         <div class="info-icon">📍</div>
-                        <div class="info-text">{{ user.location }}</div>
+                        <div class="info-text">{{ slider_of_user.location }}</div>
                     </div>
                     <div class="info-item">
                         <div class="info-icon">💼</div>
-                        <div class="info-text">{{ user.gender }}</div>
+                        <div class="info-text">{{ slider_of_user.gender }}</div>
                     </div>
                     <div class="info-item">
                         <div class="info-icon">🎓</div>
-                        <div class="info-text">{{ user.birthdate }}</div>
+                        <div class="info-text">{{ slider_of_user.birthdate }}</div>
                     </div>
                 </div>
                 
                 <div class="user-bio">
-                    {{ user.bio }}
+                    {{ slider_of_user.bio }}
                 </div>
             </div>
         </div>
@@ -60,23 +60,22 @@
         const dataContainer = document.getElementById('data-container');
         const actionBlock = document.getElementById('action-buttons');
         const likeButton = document.getElementById('like-btn');                    
-        const dislikeButton = document.getElementById('dislike-btn');               
+        const dislikeButton = document.getElementById('dislike-btn');            
         
-        function sendNotificationToNewLikedUser(targetUserId) {
+        function sendNotificationToNewLikedUser(targetUserId, curUserId) {
+            const formLink = `${location.origin}/slider/${curUserId}`;
             const message = `Вы понравились одному из пользоватлей нашего веб-приложения SpectrumDate. <a href="${formLink}">Анкета</a>`;
             sendNotification(targetUserId, message);
         }
 
         function sendNotificationToUserThatHaveAlreadyLikedYou(targetUserId) {
+            const formLink = `${location.origin}/slider/${curUserId}`;
             const message = `Вы понравились в ответ одному из пользоватлей нашего веб-приложения SpectrumDate. <a href="${formLink}">Анкета</a>`;
             sendNotification(targetUserId, message);
         }
 
-        function sendNotification(targetUserId, message) {
-            const formLink = `${location.origin}/slider/${targetUserId}`;
-            const message = message;
-            
-            fetch(`send-message/${targetUserId}?message=${message}`)
+        function sendNotification(targetUserId, message) {            
+            fetch(`${location.origin}/send-message/${targetUserId}?message=${message}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.status == 200) {
@@ -85,13 +84,23 @@
                 })
         }
 
-        function checkLikedStatusOfUser(targetUserId) {
-            
+        function createChatBetweenTwoUsersIfPossible(curUserId, targetUserId) {
+            fetch(`${location.origin}/create-chat-if-possible?cur_user=${curUserId}&target_user=${targetUserId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status == 200) {
+                        // some code
+                    }
+                })
         }
 
         function processEvent(buttonType) {
-            if (buttonType == 'like') {
+            const curUserId = "{{ user.pk }}";
+            const targetUserId = "{{ slider_of_user.pk }}";
 
+            if (buttonType == 'like') {
+                sendNotificationToNewLikedUser(targetUserId, curUserId);
+                createChatBetweenTwoUsersIfPossible(curUserId, targetUserId);
             }
         }
 
@@ -99,9 +108,9 @@
             const buttonType = 'like';
             processEvent(buttonType);
         });
-        dislikeButton.addEventListener('click', loadData);
+        // dislikeButton.addEventListener('click', loadData);
 
-        document.addEventListener('DOMContentLoaded', loadData);
+        // document.addEventListener('DOMContentLoaded', loadData);
     </script>
 </div>
 {% endblock %}

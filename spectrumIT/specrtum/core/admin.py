@@ -1,5 +1,5 @@
 from django.contrib import admin
-from core.models import User, UserMessageStorage
+from core.models import User, UserMessageStorage, ChatRoom
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
@@ -8,4 +8,9 @@ class UserAdmin(admin.ModelAdmin):
 @admin.register(UserMessageStorage)
 class UserMessageStorageAdmin(admin.ModelAdmin):
     list_display = ('target_user', 'message', 'created_at')
+
+@admin.register(ChatRoom)
+class ChatRoomAdmin(admin.ModelAdmin):
+    # list_display = ('target_user', 'message', 'created_at')
+    ...
     

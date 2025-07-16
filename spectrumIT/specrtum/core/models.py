@@ -3,9 +3,38 @@ from django.utils import timezone
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.conf import settings
-from core.utils import create_slug_field_between_two_users
+from core.utils.db_utils import create_slug_field_between_two_users
 
-User = settings.AUTH_USER_MODEL
+
+# User = settings.AUTH_USER_MODEL
+class User(AbstractUser):
+    class GenderChoices(models.TextChoices):
+        MALE = 'male', 'Мужской'
+        FEMALE = 'female', 'Женский'
+        ANOTHER = 'another', 'Другой'
+
+    avatar = models.ImageField(upload_to='avatars/', null=True, blank=True)
+    bio = models.TextField(max_length=500, blank=True)
+    age = models.IntegerField()
+    phone = models.CharField(max_length=20, blank=True)
+    gender = models.CharField(
+        max_length=10,
+        choices=GenderChoices.choices,
+        default=GenderChoices.MALE
+    )
+    birthdate = models.DateField()
+    location = models.CharField(blank=True)
+    is_verified = models.BooleanField(default=False)
+    
+    def str(self):
+        return self.username
+
+    # def save(self, *args, **kwargs):
+    #     self.birthdate = timezone.make_aware(self.birthdate)
+    #     today = timezone.make_aware(timezone.now())
+    #     age = today.year - self.birthdate.year - ((today.month, today.day) < (self.birthdate.month, self.birthdate.day))
+    #     self.age = age
+    #     super().save(*args, **kwargs)
 
 
 class ChatRoom(models.Model):
@@ -35,8 +64,8 @@ class UserMessageStorage(models.Model):
     
 
 class UserLikedStatusStorage(models.Model):
-    initiator_user = models.ForeignKey(User, on_delete=models.CASCADE)
-    target_user = models.ForeignKey(User, on_delete=models.CASCADE)
+    initiator_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chat_initiator_user')
+    target_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chat_target_user')
     users_search_slug = models.SlugField()
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -56,34 +85,6 @@ class UserLikedStatusStorage(models.Model):
         super().save(*args, **kwargs)
 
 
-class User(AbstractUser):
-    class GenderChoices(models.TextChoices):
-        MALE = 'male', 'Мужской'
-        FEMALE = 'female', 'Женский'
-        ANOTHER = 'another', 'Другой'
-
-    avatar = models.ImageField(upload_to='avatars/', null=True, blank=True)
-    bio = models.TextField(max_length=500, blank=True)
-    age = models.IntegerField()
-    phone = models.CharField(max_length=20, blank=True)
-    gender = models.CharField(
-        max_length=10,
-        choices=GenderChoices.choices,
-        default=GenderChoices.MALE
-    )
-    birthdate = models.DateField()
-    location = models.CharField(blank=True)
-    is_verified = models.BooleanField(default=False)
-    
-    def str(self):
-        return self.username
-
-    # def save(self, *args, **kwargs):
-    #     self.birthdate = timezone.make_aware(self.birthdate)
-    #     today = timezone.make_aware(timezone.now())
-    #     age = today.year - self.birthdate.year - ((today.month, today.day) < (self.birthdate.month, self.birthdate.day))
-    #     self.age = age
-    #     super().save(*args, **kwargs)
     
 
 class Post(models.Model):

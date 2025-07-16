@@ -14,6 +14,7 @@ urlpatterns = [
     path('slider/<int:user_id>', base_views.slider_by_id, name='slider_by_id'),
 
     path('send-message/<int:user_id>', base_views.create_user_notification, name='send_message'),
+    path('create-chat-if-possible', base_views.create_new_chat_with_validation_or_user_liked_status_between_two_users, name='create_chat_if_possible'),
     path('my-notifications', base_views.user_notifications, name='notifications'),
 
     path('accounts/login/', auth_views.LoginView.as_view(), name='login'),

@@ -5,7 +5,10 @@ from django.db.models import Q
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from core.models import ChatRoom, UserMessageStorage, UserLikedStatusStorage
-from core.utils import get_chats_of_user, get_cur_user, get_user_by_id, create_slug_field_between_two_users
+from core.utils.utils import get_chats_of_user, get_cur_user, get_user_by_id
+from core.utils.db_utils import create_slug_field_between_two_users
+from exeptions.core_exeptions import (ErrorDuringStartingChatBetweenTwoUsers, ErrorDuringCreationUserLikedStatusBetweenTwoUsers, 
+                                      ErrorDuringGettingUsers)
 
 User = get_user_model()
 
@@ -123,12 +126,31 @@ def slider_by_id(request: HttpRequest, user_id=None):
 
     return render(request, 'core/user_form_page.html', context=context)
 
+def create_new_chat_with_validation_or_user_liked_status_between_two_users(request: HttpRequest):
+    data_about_users = request.GET
+    cur_user_id = data_about_users.get('cur_user')
+    target_user_id = data_about_users.get('target_user')
+
+    try:
+        cur_user = get_user_by_id(cur_user_id)
+        target_user = get_user_by_id(target_user_id)
+    except ErrorDuringGettingUsers as err:
+        raise err()
+ 
+    if not has_liked_status_between_two_users(cur_user, target_user):
+        create_user_liked_status_between_two_users_or_raise_error(cur_user, target_user)
+    else:
+        is_approved_start_chat = check_possibility_to_start_new_chat_between_two_users(cur_user, target_user)     
+        start_chat_between_two_users_or_raise_error(cur_user, target_user, is_approved_start_chat)
+
+    return JsonResponse({'status': 200})
+
 def has_liked_status_between_two_users(user1: User, user2: User) -> bool:
     users_search_slug = create_slug_field_between_two_users(user1, user2)
 
     try:
         liked_status_between_two_users = UserLikedStatusStorage.objects.get(users_search_slug=users_search_slug)
-    except:
+    except Exception:
         liked_status_between_two_users = None
 
     if liked_status_between_two_users:
@@ -136,20 +158,45 @@ def has_liked_status_between_two_users(user1: User, user2: User) -> bool:
     else:
         return False
 
-def process_creating_new_chat_with_validation(cur_user_id: HttpRequest, target_user_id: int):
-    cur_user = get_user_by_id(cur_user_id)
-    target_user = get_user_by_id(target_user_id)
- 
-    if not has_liked_status_between_two_users(cur_user, target_user):
-        create_user_liked_status_between_two_users()
-    else:
-        check_possibility_to_start_new_chat_between_two_users()
+def create_user_liked_status_between_two_users_or_raise_error(cur_user: User, target_user: User) -> UserLikedStatusStorage | ErrorDuringCreationUserLikedStatusBetweenTwoUsers:
+    try:
+        liked_status_between_two_users = UserLikedStatusStorage.objects.create(
+            initiator_user=cur_user,
+            target_user=target_user,
+        )
 
-def create_user_liked_status_between_two_users():
-    ...
+        liked_status_between_two_users.save()
+        return liked_status_between_two_users
+    except ErrorDuringCreationUserLikedStatusBetweenTwoUsers as err:
+        raise err()
     
-def check_possibility_to_start_new_chat_between_two_users():
-    ...
+def check_possibility_to_start_new_chat_between_two_users(cur_user: User, target_user: User) -> bool:
+    users_search_slug = create_slug_field_between_two_users(cur_user, target_user)
+    liked_status_between_two_users = UserLikedStatusStorage.objects.get(users_search_slug=users_search_slug)
+
+    if liked_status_between_two_users.target_user == cur_user:    # e.g cur_user received a message about sympathy
+        return True
+    else:
+        return False
+
+def start_chat_between_two_users_or_raise_error(user1: User, user2: User, is_approved_start_chat: bool) -> ChatRoom | ErrorDuringStartingChatBetweenTwoUsers:
+    if is_approved_start_chat:
+        start_chat_between_two_users(user1, user2)
+    else:
+        raise ErrorDuringStartingChatBetweenTwoUsers()  
+    
+def start_chat_between_two_users(user1: User, user2: User) -> ChatRoom | ErrorDuringStartingChatBetweenTwoUsers:
+    try:
+        chat_room = ChatRoom.objects.create(
+            name='',
+        )
+        
+        chat_room.participants.set([user1, user2])
+        chat_room.save()
+
+        return chat_room
+    except ErrorDuringStartingChatBetweenTwoUsers as err:
+        raise err()
 
 
 def create_user_notification(request: HttpRequest, user_id: int):

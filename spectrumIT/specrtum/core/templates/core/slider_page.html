@@ -28,7 +28,8 @@
         const dislikeButton = document.getElementById('dislike-btn');               
         
         function sendNotification(targetUserId) {
-            const formLink = `${location.origin}/slider/${targetUserId}`;
+            const curUserId = "{{ user.pk }}";
+            const formLink = `${location.origin}/slider/${curUserId}`;
             const message =`Вы понравились одному из пользоватлей нашего веб-приложения SpectrumDate. <a href="${formLink}">Анкета</a>`;
             fetch(`send-message/${targetUserId}?message=${message}`)
                 .then(response => response.json())

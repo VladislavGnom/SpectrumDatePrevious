@@ -24,7 +24,7 @@
                     <div class="chat-avatar"></div>
                     <div class="chat-info">
                         <div class="chat-name">
-                            {% for participant in chat.participants %}
+                            {% for participant in chat.participants.all %}
                             {% if participant != request.user %}
                                 <span>{{ participant }}</span>
                             {% endif %}
